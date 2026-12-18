@@ -8,7 +8,9 @@ class MyViewer {
     async loadSource(base64Image) {
         const doc = this.getDocument();
         
-        await doc.loadSource(MyViewerApp.base64toBlob(base64Image));
+        await doc.loadSource({ fileData:MyViewerApp.base64toBlob(base64Image),
+            convertMode: 'cm/renderall',
+            renderOptions: {renderAnnotations: 'loadAnnotations'} });
     }
 
     async loadDocument(url) {
@@ -22,7 +24,9 @@ class MyViewer {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         const image = await response.arrayBuffer();
-        await doc?.loadSource(new Blob([image], { type: response.headers.get("content-type") }));
+        await doc?.loadSource({ fileData: new Blob([image], { type: response.headers.get("content-type") }),
+            convertMode: 'cm/renderall',
+            renderOptions: {renderAnnotations: 'loadAnnotations'} });
     }
 
     async saveToPng(index, settings) {
@@ -603,6 +607,7 @@ class MyViewerApp {
         Dynamsoft.DDV.Core.loadWasm();
         await Dynamsoft.DDV.Core.init();
         Dynamsoft.DDV.use(Dynamsoft.DDV.AnnotationPlugin);
+        Dynamsoft.DDV.use(Dynamsoft.DDV.FormPlugin);
         Dynamsoft.DDV.setProcessingHandler("imageFilter", new Dynamsoft.DDV.ImageFilter());
 
         if (options.uiConfig === 'desktop-default') {
